@@ -100,6 +100,14 @@
   }
   .btn-primary {
     background: linear-gradient(135deg, #d5342a, #e58925);
+    /* Start the gradient at the border edge rather than the padding edge. A
+       primary button has no border of its own, so the two are normally the
+       same box and this changes nothing. It matters where one is given a
+       transparent border to match a ghost button's size: the default origin
+       leaves that 1px ring to the gradient's repeat, and each tip of the pill
+       shows a sliver of the opposite end's colour. Has to follow the
+       `background` shorthand, which resets it. */
+    background-origin: border-box;
     color: #fff;
     box-shadow: 0 10px 30px -10px rgba(213, 52, 42, 0.5);
   }
