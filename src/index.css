@@ -80,6 +80,11 @@
     border-color: rgba(65, 64, 66, 0.3);
     transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  /* A card standing on a band that is itself bg-brand-black2, where .card's own
+     ground would vanish into it, so it takes the page's instead. A class here
+     rather than bg-brand-black3 at the call site: this block is emitted after
+     Tailwind's utilities, so .card would win that contest. */
+  .card-on-band { @apply bg-brand-black3; }
   .card-hover:hover {
     border-color: rgba(213, 52, 42, 0.35);
     transform: translateY(-4px);

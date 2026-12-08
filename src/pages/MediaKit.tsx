@@ -1,6 +1,4 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import type { Dataset } from '../mediakit/data/types';
 import { INITIAL_DATASET, loadDataset } from '../mediakit/data/load';
 import { computeKpis, resolveView } from '../mediakit/data/view';
@@ -8,7 +6,6 @@ import { SITE } from '../mediakit/config';
 import LinkedInSection from '../mediakit/components/LinkedInSection';
 import CountUp from '../mediakit/components/CountUp';
 import { ScrollReveal } from '../components/PageTransition';
-import Eyebrow from '../components/Eyebrow';
 import { LinkedInIcon } from '../components/BrandIcons';
 import SponsorshipPackages from '../components/SponsorshipPackages';
 
@@ -149,22 +146,8 @@ export default function MediaKit() {
         </div>
       </section>
 
+      {/* Sponsor CTA and the packages, as one band */}
       <SponsorshipPackages />
-
-      {/* Sponsor CTA — matches the site CTA band */}
-      <section className="py-16 md:py-24 relative overflow-hidden mt-8">
-        <div className="absolute inset-0 bg-brand-black2" />
-        <div className="absolute top-0 left-0 right-0 gradient-hairline opacity-70" />
-        <div className="warm-glow" style={{ width: 420, height: 420, top: -120, left: '50%', transform: 'translateX(-50%)', opacity: 0.35 }} />
-        <ScrollReveal className="relative max-w-3xl mx-auto px-6 text-center flex flex-col items-center gap-7">
-          <Eyebrow center>Sponsorship</Eyebrow>
-          <h2 className="text-4xl md:text-5xl font-extrabold">Reach the People Building AI<span className="text-brand-red">.</span></h2>
-          <p className="text-brand-grey text-lg leading-relaxed max-w-xl">Bring your product to a senior, technical audience of AI &amp; data engineers.</p>
-          <Link to="/contact?interest=Sponsorship" className="btn btn-primary px-8 py-3.5">
-            Get in touch<ArrowRight size={16} />
-          </Link>
-        </ScrollReveal>
-      </section>
     </div>
   );
 }
