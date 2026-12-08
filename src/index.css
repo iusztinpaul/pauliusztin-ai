@@ -80,6 +80,11 @@
     border-color: rgba(65, 64, 66, 0.3);
     transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  /* A card standing on a band that is itself bg-brand-black2, where .card's own
+     ground would vanish into it, so it takes the page's instead. A class here
+     rather than bg-brand-black3 at the call site: this block is emitted after
+     Tailwind's utilities, so .card would win that contest. */
+  .card-on-band { @apply bg-brand-black3; }
   .card-hover:hover {
     border-color: rgba(213, 52, 42, 0.35);
     transform: translateY(-4px);
@@ -100,6 +105,14 @@
   }
   .btn-primary {
     background: linear-gradient(135deg, #d5342a, #e58925);
+    /* Start the gradient at the border edge rather than the padding edge. A
+       primary button has no border of its own, so the two are normally the
+       same box and this changes nothing. It matters where one is given a
+       transparent border to match a ghost button's size: the default origin
+       leaves that 1px ring to the gradient's repeat, and each tip of the pill
+       shows a sliver of the opposite end's colour. Has to follow the
+       `background` shorthand, which resets it. */
+    background-origin: border-box;
     color: #fff;
     box-shadow: 0 10px 30px -10px rgba(213, 52, 42, 0.5);
   }

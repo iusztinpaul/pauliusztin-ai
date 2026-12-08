@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Mail, ArrowUpRight, Send, CheckCircle, ArrowRight, Star, Sparkles, BookOpen, Presentation } from 'lucide-react';
 import { ScrollReveal } from '../components/PageTransition';
@@ -39,6 +39,27 @@ const SPONSORSHIP_CC = 'david@solopreneurgroup.com';
  */
 const MAILTO_MAX = 1900;
 
+/**
+ * Room left above the form when the page opens on it: the 6rem every page pads
+ * its top with (pt-24) to clear the fixed navbar.
+ */
+const NAV_CLEARANCE = 96;
+
+/**
+ * Where an element's top edge sits in the document as laid out, transforms
+ * ignored. getBoundingClientRect() is the obvious call and is wrong on arrival:
+ * PageTransition is still sliding the page up and ScrollReveal has not let go
+ * of the form yet, so the rect reads up to 56px below where the form comes to
+ * rest — enough to park it under the navbar once both settle.
+ */
+const layoutTop = (el: HTMLElement) => {
+  let top = 0;
+  for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) {
+    top += node.offsetTop;
+  }
+  return top;
+};
+
 const reachOutFor = (combined: string) => [
   { Icon: Star, label: 'Sponsorships', desc: `Get your product in front of ${combined} engineers.` },
   { Icon: Sparkles, label: 'Affiliate Marketing', desc: 'Performance partnerships that fit the audience.' },
@@ -58,17 +79,34 @@ export default function Contact() {
   // set the field to something that is not one of the four chips.
   const [searchParams] = useSearchParams();
   const preset = searchParams.get('interest') ?? '';
+  const presetInterest = Object.prototype.hasOwnProperty.call(INTERESTS, preset) ? preset : '';
   // A package card on the Media Kit adds ?package=. Only known slugs are
   // turned into an opening line, so a crafted URL cannot put words in the
   // visitor's mouth.
   const pkg = packageName(searchParams.get('package'));
   const [formData, setFormData] = useState({
     name: '',
-    interest: Object.prototype.hasOwnProperty.call(INTERESTS, preset) ? preset : '',
+    interest: presetInterest,
     message: pkg ? `I'm interested in the ${pkg} package.\n\n` : '',
   });
   const [handedOff, setHandedOff] = useState(false);
   const [missingInterest, setMissingInterest] = useState(false);
+
+  // A link that pre-fills the form is a link to the form, so open on it. It
+  // starts a full screen down the page; left at the top, a visitor who pressed
+  // Enquire sees the header and no sign that their package came with them.
+  // A plain /contact still opens at the top.
+  //
+  // This lands after Navbar's scroll-to-top for the same navigation: Navbar
+  // sits before <main> in the tree, so its effect runs first. And it jumps
+  // rather than glides — the page sets scroll-behavior: smooth, which would
+  // otherwise animate the trip while the page is still fading in.
+  const formRef = useRef<HTMLFormElement>(null);
+  const opensOnForm = Boolean(presetInterest || pkg);
+  useEffect(() => {
+    if (!opensOnForm || !formRef.current) return;
+    window.scrollTo({ top: layoutTop(formRef.current) - NAV_CLEARANCE, behavior: 'instant' });
+  }, [opensOnForm]);
 
   // The subject is generated rather than typed. Note this is a starting point,
   // not a guarantee: once the draft opens it belongs to the visitor's mail app
@@ -176,7 +214,7 @@ export default function Contact() {
                   <button onClick={() => setHandedOff(false)} className="text-brand-orange hover:text-brand-red transition-colors font-medium">Edit the message</button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="card p-4 sm:p-6 md:p-8 flex flex-col gap-5">
+                <form ref={formRef} onSubmit={handleSubmit} className="card p-4 sm:p-6 md:p-8 flex flex-col gap-5">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center shrink-0"><Send size={15} className="text-white" /></div>
                     <div>
