@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Mail, ArrowUpRight, Send, CheckCircle, ArrowRight, Star, Sparkles, BookOpen, Presentation } from 'lucide-react';
 import { ScrollReveal } from '../components/PageTransition';
 import Eyebrow from '../components/Eyebrow';
+import PackagePicker from '../components/PackagePicker';
 import { useAudience } from '../data/audience';
-import { packageName } from '../data/sponsorship';
+import { findPackage } from '../data/sponsorship';
 
 /**
  * Chip label -> how it reads inside the generated subject line. Kept apart so
@@ -73,24 +74,32 @@ export default function Contact() {
   const audience = useAudience();
   const reachOut = reachOutFor(audience.combinedLabel);
 
+  const [searchParams] = useSearchParams();
+  // A package card on the Media Kit adds ?package=, which arrives already
+  // chosen in the package picker. Only known slugs are taken.
+  const presetPackage = findPackage(searchParams.get('package'))?.slug ?? '';
   // ?interest=Sponsorship opens the form with that chip already picked — the
   // sponsors banner links here rather than opening a mail draft of its own.
   // hasOwnProperty rather than `in`, so a crafted ?interest=constructor cannot
-  // set the field to something that is not one of the four chips.
-  const [searchParams] = useSearchParams();
+  // set the field to something that is not one of the four chips. A package
+  // is a sponsorship, so it picks that chip when the link names no interest;
+  // otherwise the picker, shown only under Sponsorship, would hold a choice
+  // the visitor cannot see.
   const preset = searchParams.get('interest') ?? '';
-  const presetInterest = Object.prototype.hasOwnProperty.call(INTERESTS, preset) ? preset : '';
-  // A package card on the Media Kit adds ?package=. Only known slugs are
-  // turned into an opening line, so a crafted URL cannot put words in the
-  // visitor's mouth.
-  const pkg = packageName(searchParams.get('package'));
+  const presetInterest = Object.prototype.hasOwnProperty.call(INTERESTS, preset)
+    ? preset
+    : presetPackage ? 'Sponsorship' : '';
   const [formData, setFormData] = useState({
     name: '',
     interest: presetInterest,
-    message: pkg ? `I'm interested in the ${pkg} package.\n\n` : '',
+    // Kept while the visitor tries another chip, so coming back to
+    // Sponsorship finds it still chosen; it only counts under Sponsorship.
+    package: presetPackage,
+    message: '',
   });
   const [handedOff, setHandedOff] = useState(false);
   const [missingInterest, setMissingInterest] = useState(false);
+  const [missingPackage, setMissingPackage] = useState(false);
 
   // A link that pre-fills the form is a link to the form, so open on it. It
   // starts a full screen down the page; left at the top, a visitor who pressed
@@ -102,7 +111,7 @@ export default function Contact() {
   // rather than glides — the page sets scroll-behavior: smooth, which would
   // otherwise animate the trip while the page is still fading in.
   const formRef = useRef<HTMLFormElement>(null);
-  const opensOnForm = Boolean(presetInterest || pkg);
+  const opensOnForm = Boolean(presetInterest);
   useEffect(() => {
     if (!opensOnForm || !formRef.current) return;
     window.scrollTo({ top: layoutTop(formRef.current) - NAV_CLEARANCE, behavior: 'instant' });
@@ -113,15 +122,19 @@ export default function Contact() {
   // and every field is editable, so nothing here can be relied on for
   // filtering. The body carries the message alone — the reply address is
   // whatever account their client sends from, and their name is in the
-  // signature.
-  const subject = `Form: ${formData.name} is contacting you about ${INTERESTS[formData.interest] ?? ''}`;
+  // signature. A chosen package rides in the subject, so it shows in the
+  // inbox before the mail is even opened.
+  const sponsorship = formData.interest === 'Sponsorship';
+  const chosenPackage = sponsorship ? findPackage(formData.package) : undefined;
+  const topic = `${INTERESTS[formData.interest] ?? ''}${chosenPackage ? ` (${chosenPackage.name})` : ''}`;
+  const subject = `Form: ${formData.name} is contacting you about ${topic}`;
   const body = formData.message;
 
   // Built by hand rather than with URLSearchParams, which encodes spaces as
   // '+'. That is correct for form submissions and wrong for mailto: (RFC 6068
   // wants percent-encoding), where clients render the '+' literally.
   const params = [`subject=${encodeURIComponent(subject)}`, `body=${encodeURIComponent(body)}`];
-  if (formData.interest === 'Sponsorship') params.unshift(`cc=${encodeURIComponent(SPONSORSHIP_CC)}`);
+  if (sponsorship) params.unshift(`cc=${encodeURIComponent(SPONSORSHIP_CC)}`);
   const mailto = `mailto:${CONTACT_EMAIL}?${params.join('&')}`;
   const tooLong = mailto.length > MAILTO_MAX;
 
@@ -130,6 +143,12 @@ export default function Contact() {
     // The chips are plain buttons, so required= cannot cover them.
     if (!formData.interest) {
       setMissingInterest(true);
+      return;
+    }
+    // The package radios could take required=, but the browser's own bubble
+    // would look nothing like the interest message just above.
+    if (sponsorship && !chosenPackage) {
+      setMissingPackage(true);
       return;
     }
     if (tooLong) return;
@@ -240,6 +259,13 @@ export default function Contact() {
                     </div>
                     {missingInterest && <p className="text-brand-red text-sm">Pick one so I know what this is about.</p>}
                   </div>
+                  {sponsorship && (
+                    <PackagePicker
+                      value={formData.package}
+                      onChange={(slug) => { setFormData({ ...formData, package: slug }); setMissingPackage(false); }}
+                      missing={missingPackage}
+                    />
+                  )}
                   <label className="flex flex-col gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wider text-brand-grey">Message</span>
                     <textarea required rows={5} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className={`${inputCls} resize-none`} placeholder="Your message..." />
