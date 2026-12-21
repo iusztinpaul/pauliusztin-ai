@@ -94,15 +94,27 @@ async function fetchLatest(): Promise<Article[]> {
     const m = block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`));
     return m ? m[1] : '';
   };
+  // A post's cover image. A written post carries it as the item's enclosure.
+  // An audio post's enclosure is the episode itself, an .mp3, and the feed has
+  // no other image field for it; there the first image in the post's body
+  // stands in, which is the episode artwork Substack assigns (the archive
+  // API's podcast_episode_image_url names the same image). '' when there is
+  // neither, and the page draws a placeholder.
+  const coverImage = (block: string): string => {
+    for (const [tag] of block.matchAll(/<enclosure\b[^>]*>/g)) {
+      if (/\btype="image\//.test(tag)) return decode(tag.match(/\burl="([^"]*)"/)?.[1] ?? '');
+    }
+    const img = between(block, 'content:encoded').match(/<img\b[^>]*?\ssrc="([^"]*)"/);
+    return img ? decode(img[1]) : '';
+  };
   const res = await fetchUpstream(`${PUBLICATION}/feed`, 'application/rss+xml, application/xml, text/xml');
   const xml = await res.text();
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, COUNT).map((m) => {
     const block = m[1];
-    const enclosure = block.match(/<enclosure[^>]*url="([^"]+)"/);
     return {
       title: decode(between(block, 'title')),
       description: decode(between(block, 'description')),
-      image: enclosure ? enclosure[1] : '',
+      image: coverImage(block),
       link: decode(between(block, 'link')),
     };
   });

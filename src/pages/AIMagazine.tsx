@@ -99,7 +99,16 @@ export default function AIMagazine() {
               <ScrollReveal key={`${mode}-${a.link}`} delay={idx * 120}>
                 <a href={a.link} target="_blank" rel="noopener noreferrer" className="group card card-hover overflow-hidden flex flex-col h-full">
                   <div className="aspect-[4/3] overflow-hidden bg-brand-black1">
-                    <img src={a.image} alt={a.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    {/* A post the feed gives no image for — an audio post with
+                        no picture in its body — shows the magazine's logo
+                        rather than a broken image. */}
+                    {a.image ? (
+                      <img src={a.image} alt={a.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <img src={DECODING_AI_LOGO} alt="" className="w-20 h-20 object-contain group-hover:scale-105 transition-transform duration-500" />
+                      </div>
+                    )}
                   </div>
                   <div className="p-6 flex-1 flex flex-col gap-3">
                     <h3 className="text-lg font-bold text-brand-white group-hover:text-brand-red transition-colors line-clamp-2 min-h-[2lh]">{a.title}</h3>
