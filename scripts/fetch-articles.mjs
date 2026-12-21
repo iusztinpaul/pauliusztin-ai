@@ -105,7 +105,12 @@ async function fetchTop() {
     `https://www.decodingai.com/api/v1/archive?sort=top&limit=${COUNT}`,
     'application/json',
   );
-  const posts = await res.json();
+  // The archive answers one page of posts and a cursor to the next,
+  // { posts, nextCursor }. It used to answer the bare array, and read as one
+  // the new shape quietly came out empty. Both are read, so a change back is
+  // not a second silent failure.
+  const body = await res.json();
+  const posts = Array.isArray(body) ? body : body?.posts;
   const items = (Array.isArray(posts) ? posts : []).slice(0, COUNT).map((p) => ({
     title: decode(p.title),
     description: decode(p.subtitle || p.search_engine_description || ''),
