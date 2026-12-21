@@ -14,6 +14,7 @@ interface EventItem {
 }
 
 const events: EventItem[] = [
+  { title: "What's AI Podcast", description: 'The Skill and Second Brain Setup of a Senior AI Engineer', type: 'Podcast', link: 'https://www.youtube.com/watch?v=YVpYLfuDjWg', image: asset('/media/maxresdefault-a2cdf24e.webp') },
   { title: 'Build an LLM Wiki from First Principles', description: "Guest Post on O'Reilly Radar", type: 'Guest Post', link: 'https://www.oreilly.com/radar/build-an-llm-wiki-from-first-principles/', image: asset('/media/build-an-llm-wiki-from-first-pricipals-i-1ec3e16e.webp') },
   { title: 'DataTalksClub Workshop', description: 'Build an LLM Wiki for Agent Long-Term Memory', type: 'Workshop', link: 'https://www.youtube.com/watch?v=f5xRFWRdyKA', image: asset('/media/maxresdefault-c4c28985.webp') },
   { title: 'Inside a Software Factory', description: "Guest Post on O'Reilly Radar", type: 'Guest Post', link: 'https://www.oreilly.com/radar/inside-a-software-factory/', image: asset('/media/inside-a-software-factory-ec7ee1bc.webp') },
