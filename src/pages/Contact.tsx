@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Mail, ArrowUpRight, Send, CheckCircle, ArrowRight, Star, Sparkles, BookOpen, Presentation } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Mail, ArrowUpRight, Send, CheckCircle, Star, Sparkles, BookOpen } from 'lucide-react';
 import { ScrollReveal } from '../components/PageTransition';
 import Eyebrow from '../components/Eyebrow';
+import MediaKitSummary from '../components/MediaKitSummary';
 import PackagePicker from '../components/PackagePicker';
 import { useAudience } from '../data/audience';
 import { findPackage } from '../data/sponsorship';
@@ -206,14 +207,7 @@ export default function Contact() {
                 </ul>
               </div>
               <div className="h-px w-full bg-brand-black1/30" />
-              <Link to="/media-kit" className="group card card-hover p-5 flex items-center gap-4 w-full">
-                <div className="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center shrink-0"><Presentation size={18} className="text-white" /></div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-brand-orange">Media Kit</p>
-                  <p className="text-brand-white font-semibold leading-tight mt-0.5">Audience breakdown</p>
-                </div>
-                <ArrowRight size={18} className="text-brand-grey group-hover:text-brand-red group-hover:translate-x-1 transition-all shrink-0" />
-              </Link>
+              <MediaKitSummary />
             </ScrollReveal>
 
             <ScrollReveal className="lg:col-span-3" delay={150}>
