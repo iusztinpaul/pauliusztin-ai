@@ -177,7 +177,7 @@ export default function Contact() {
               { Icon: Mail, t: 'Guest Authors', d: "I'm always looking for guest posts on Decoding AI Magazine from people building in the trenches. If you have technical insights to share, I'd love to feature your work." },
             ].map((c, i) => (
               <ScrollReveal key={c.t} delay={i * 120}>
-                <div className="card card-hover p-6 md:p-8 h-full flex flex-col gap-4 md:gap-5">
+                <div className="card p-6 md:p-8 h-full flex flex-col gap-4 md:gap-5">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl gradient-bg flex items-center justify-center shrink-0"><c.Icon size={20} className="text-white" /></div>
                     <h3 className="text-xl md:text-2xl font-bold text-brand-white">{c.t}</h3>
